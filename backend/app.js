@@ -1,0 +1,15 @@
+const express = require('express');
+const cors = require('cors');
+const path = require('path');
+const config = require('./config');
+const app = express();
+app.disable('x-powered-by');
+app.use(cors({ origin: config.frontendOrigin.split(',').map(value => value.trim()) }));
+app.use(express.json({ limit: '32kb' }));
+app.use('/api/v1/status', require('./routes/statusRoutes'));
+app.use('/api/v1/transcriptions', require('./routes/transcriptionRoutes'));
+app.use('/api/v1/realtime', require('./routes/realtimeRoutes'));
+app.use(express.static(path.resolve(__dirname, '../frontend')));
+app.use(require('./middlewares/errorHandler').notFound);
+app.use(require('./middlewares/errorHandler').errorHandler);
+module.exports = app;
